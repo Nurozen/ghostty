@@ -962,6 +962,7 @@ extension Ghostty {
             if let window,
                let controller = window.windowController as? BaseTerminalController,
                !controller.commandPaletteIsShowing,
+               !controller.aiCommandIsShowing,
                (window.isKeyWindow &&
                     !self.focused &&
                     controller.focusFollowsMouse)

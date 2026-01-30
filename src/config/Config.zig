@@ -3641,6 +3641,65 @@ term: []const u8 = "xterm-ghostty",
 /// This only works on macOS since only macOS has an auto-update feature.
 @"auto-update-channel": ?build_config.ReleaseChannel = null,
 
+/// The AI provider to use for the AI command generation feature.
+/// This feature allows you to type natural language descriptions
+/// and have AI generate shell commands for you.
+///
+/// API keys are read from environment variables:
+///
+///   * `openai` - Requires `OPENAI_API_KEY`
+///   * `anthropic` - Requires `ANTHROPIC_API_KEY`
+///   * `ollama` - No API key required (local)
+///   * `custom` - Requires `AI_API_KEY` and `ai-endpoint`
+///
+/// If not set, the AI command feature is disabled.
+///
+/// Only implemented on macOS.
+@"ai-provider": ?AIProvider = null,
+
+/// The API endpoint URL for AI requests. This is optional for most
+/// providers as they use their default endpoints:
+///
+///   * `openai` - https://api.openai.com/v1/chat/completions
+///   * `anthropic` - https://api.anthropic.com/v1/messages
+///   * `ollama` - http://localhost:11434/api/generate
+///
+/// For the `custom` provider, this must be specified.
+///
+/// Only implemented on macOS.
+@"ai-endpoint": ?[:0]const u8 = null,
+
+/// The AI model name to use for command generation.
+///
+/// Examples:
+///
+///   * OpenAI: `gpt-4o-mini`, `gpt-4o`, `gpt-4-turbo`
+///   * Anthropic: `claude-sonnet-4-20250514`, `claude-3-5-sonnet-20241022`
+///   * Ollama: `codellama`, `llama3`, `mistral`
+///
+/// If not set, uses the provider's default model.
+///
+/// Only implemented on macOS.
+@"ai-model": ?[:0]const u8 = null,
+
+/// A custom prefix to add to the system prompt used for AI command
+/// generation. This allows you to customize the AI's behavior, such as
+/// preferring certain tools or following specific conventions.
+///
+/// The default system prompt instructs the AI to generate only the
+/// command without explanation and to prefer portable POSIX commands.
+///
+/// Only implemented on macOS.
+@"ai-system-prompt": ?[:0]const u8 = null,
+
+/// The maximum number of tokens to generate in AI responses.
+/// Higher values allow longer commands but may increase latency.
+///
+/// Default: 256
+///
+/// Only implemented on macOS.
+@"ai-max-tokens": u32 = 256,
+
 /// This is set by the CLI parser for deinit.
 _arena: ?ArenaAllocator = null,
 
@@ -6511,6 +6570,13 @@ pub const Keybinds = struct {
             alloc,
             .{ .key = .{ .unicode = 'p' }, .mods = inputpkg.ctrlOrSuper(.{ .shift = true }) },
             .toggle_command_palette,
+        );
+
+        // Toggle AI command prompt
+        try self.set.put(
+            alloc,
+            .{ .key = .{ .unicode = '.' }, .mods = inputpkg.ctrlOrSuper(.{ .shift = true }) },
+            .toggle_ai_command,
         );
 
         // Mac-specific keyboard bindings.
@@ -9718,6 +9784,21 @@ pub const NotifyOnCommandFinish = enum {
 pub const NotifyOnCommandFinishAction = packed struct {
     bell: bool = true,
     notify: bool = false,
+};
+
+/// See ai-provider
+pub const AIProvider = enum {
+    /// OpenAI API (https://api.openai.com/v1/chat/completions)
+    /// Requires OPENAI_API_KEY environment variable.
+    openai,
+    /// Anthropic API (https://api.anthropic.com/v1/messages)
+    /// Requires ANTHROPIC_API_KEY environment variable.
+    anthropic,
+    /// Local Ollama instance (http://localhost:11434/api/generate)
+    /// No API key required.
+    ollama,
+    /// Custom API endpoint. Use ai-endpoint to specify the URL.
+    custom,
 };
 
 test "parse duration" {

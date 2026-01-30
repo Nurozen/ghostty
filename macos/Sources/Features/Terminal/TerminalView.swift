@@ -32,7 +32,10 @@ protocol TerminalViewModel: ObservableObject {
 
     /// The command palette state.
     var commandPaletteIsShowing: Bool { get set }
-    
+
+    /// The AI command overlay state.
+    var aiCommandIsShowing: Bool { get set }
+
     /// The update overlay should be visible.
     var updateOverlayIsVisible: Bool { get }
 }
@@ -115,8 +118,15 @@ struct TerminalView<ViewModel: TerminalViewModel>: View {
                         updateViewModel: (NSApp.delegate as? AppDelegate)?.updateViewModel) { action in
                         self.delegate?.performAction(action, on: surfaceView)
                     }
+
+                    // AI Command overlay
+                    TerminalAICommandView(
+                        surfaceView: surfaceView,
+                        isPresented: $viewModel.aiCommandIsShowing,
+                        ghostty: ghostty
+                    )
                 }
-                
+
                 // Show update information above all else.
                 if viewModel.updateOverlayIsVisible {
                     UpdateOverlay()

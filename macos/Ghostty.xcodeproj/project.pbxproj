@@ -99,6 +99,8 @@
 				"Features/Colorized Ghostty Icon/ColorizedGhosttyIcon.swift",
 				"Features/Colorized Ghostty Icon/ColorizedGhosttyIconImage.swift",
 				"Features/Colorized Ghostty Icon/ColorizedGhosttyIconView.swift",
+				"Features/AI Command/AICommandView.swift",
+				"Features/AI Command/TerminalAICommandView.swift",
 				"Features/Command Palette/CommandPalette.swift",
 				"Features/Command Palette/TerminalCommandPalette.swift",
 				"Features/Global Keybinds/GlobalEventTap.swift",
